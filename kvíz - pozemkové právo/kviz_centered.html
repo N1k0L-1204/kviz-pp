@@ -1,0 +1,155 @@
+
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8">
+  <title>Kvíz o reštitúciách a nehnuteľnostiach</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; background-color: #f5f5f5; }
+    .quiz-container { max-width: 700px; margin: auto; background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);}
+    .question { font-size: 1.2em; margin-bottom: 20px; text-align: center; }
+    .counter { font-size: 0.9em; color: #555; margin-bottom: 10px; text-align: center; }
+    .buttons { text-align: center; }
+    button { padding: 10px 20px; margin: 10px; font-size: 1em; cursor: pointer; border-radius: 5px; border: none; }
+    .true { background-color: #4CAF50; color: white; }
+    .false { background-color: #f44336; color: white; }
+    .feedback { margin-top: 15px; font-weight: bold; text-align: center; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="quiz-container">
+    <div id="question-container">
+      <div class="counter" id="counter"></div>
+      <div class="question" id="question"></div>
+      <div class="buttons">
+        <button class="true" onclick="checkAnswer('pravda')">Pravda</button>
+        <button class="false" onclick="checkAnswer('nepravda')">Nepravda</button>
+      </div>
+      <div class="feedback" id="feedback"></div>
+    </div>
+    <div id="result-container" class="hidden">
+      <h2>Výsledok</h2>
+      <p id="score"></p>
+      <button onclick="retryIncorrect()">Opakovať nesprávne odpovede</button>
+      <button onclick="restartQuiz()">Späť na celý kvíz</button>
+    </div>
+  </div>
+
+  <script>
+    const allQuestions = [
+      {text:"Prevod nehnuteľnosti majetku štátu na inú osobu musí byť odplatný", answer:"pravda"},
+      {text:"Oprávnenou osobou (reštituenta) podľa zákona č. 282/ 1993 Z. z. o zmiernení  niektorých majetkových krívd spôsobených cirkvám a náboženským spoločnostiam mohli byť aj štátom neregistrované cirkvi a náboženské spoločnosti", answer:"nepravda"},
+      {text:"Zásady hospodárenia s komunálnymi nehnuteľnosťami určuje obecné zastupiteľstvo", answer:"pravda"},
+      {text:"Opatrenia proti drobeniu pozemkov, upravené v zákone č.180/ 1995 Z. z., sa vzťahuje na poľnohospodárske a lesné pozemky, ktoré sa nachádzajú v intraviláne (extraviláne)", answer:"nepravda"},
+      {text:"Podľa zákona o obecnom zriadení darovanie nehnuteľnosti obce nie je prípustné", answer:"pravda"},
+      {text:"Výber metódy oceňovania na stanovenie všeobecnej hodnoty nehnuteľnosti uskutočňuje znalec a tento výber musí v znaleckom posudku odôvodniť", answer:"pravda"},
+      {text:"Podľa zákona č. 503/2003 Z. z., o navrátení vlastníctva k pozemkom bolo možné si uplatniť reštitúciu poľnohospodárskej pôdy najviac vo výmere 150 hektárov", answer:"pravda"},
+      {text:"V rámci reštitučného konania Úrad geodézie, kartografie a katastra SR poskytoval reštituentom náhradné pozemky", answer:"nepravda"},
+      {text:"Opatrenia proti drobeniu pozemkov odstraňujú rozdrobenosť, ktorá vznikla pred rokom 1990", answer:"nepravda"},
+      {text:"Reštitúcie - Zákon o navrátení vlastníctva k pozemkom sa vzťahoval na navrátenie mŕtveho inventára reštituentom", answer:"nepravda"},
+      {text:"Pozemky s nezisteným vlastníkom sú vo vlastníctve Slovenského pozemkového fondu", answer:"nepravda"},
+      {text:"Podľa zákona č. 42/1992 Zb. sa o transformácii družstva rozhodovalo na valnom zhromaždení", answer:"pravda"},
+      {text:"Podľa zákona o obecnom zriadení sa na prevod nehnuteľnosti vyžaduje súhlas obecného zastupiteľstva", answer:"pravda"},
+      {text:"V rámci reštitučného konania Úrad geodézie, kartografie a katastra SR poskytoval reštituentom náhradné pozemky  (SPF)", answer:"nepravda"},
+      {text:"Opatrenia proti drobeniu pozemkov sa nikdy neuplatňujú v dedičskom konaní", answer:"nepravda"},
+      {text:"Slovenský pozemkový fond poskytoval reštituentom náhradné pozemky", answer:"pravda"},
+      {text:"Podľa zákona č. 403/1990 Zb. oprávnenou osobou mohol byť aj devízový cudzozemec", answer:"pravda"},
+      {text:"Reštitúcie - Zákon o navrátení vlastníctva k pozemkom sa vzťahoval na navrátenie poľnohospodárskej pôdy reštituentom", answer:"pravda"},
+      {text:"Slovenský pozemkový fond prenajíma pozemky s nezisteným vlastníkom", answer:"pravda"},
+      {text:"Na obnovovacie konanie sa subsidiárne vzťahuje Správny poriadok", answer:"pravda"},
+      {text:"Podľa zákona o správe majetku štátu sa na prevod nehnuteľnosti štátu vyžaduje súhlas Ministerstva financií SR", answer:"pravda"},
+      {text:"V konaní o pozemkových úpravách zastupuje neznámych vlastníkov katastrálny úrad (SPF)", answer:"nepravda"},
+      {text:"Slovenský pozemkový fond spravuje pozemky nezistených vlastníkov", answer:"pravda"},
+      {text:"Dňom 1.9.1995 prešli neknihované pozemky v extraviláne do vlastníctva štátu", answer:"pravda"},
+      {text:"Pri prevode nehnuteľného majetku štátu sa dohodnutá kúpna cena musí zaplatiť pred podaním návrhu na vklad", answer:"pravda"},
+      {text:"Podľa zákona č. 229/1991 bolo možné uplatniť si reštitúciu lesnej pôdy", answer:"pravda"},
+      {text:"Zákon č. 503/2003 umožnil oprávneným osobám uplatniť nárok v jednoročnej lehote", answer:"pravda"},
+      {text:"Podľa zákona č. 229/1991 si reštitúciu nemohli uplatniť devízoví cudzozemci", answer:"pravda"},
+      {text:"Zákon č. 180/1995 upravuje obnovovacie konanie, zostavuje Register obnovenej evidencie pozemkov", answer:"pravda"},
+      {text:"Reštitúcie - vzťahuje sa na navrátenie lesnej pôdy reštituentom", answer:"pravda"},
+      {text:"Rozhodnutie o schválení projektu pozemkových úprav sa zapisuje záznamom", answer:"pravda"},
+      {text:"Podľa zákona č. 229/1991 bolo možné uplatniť si reštitúciu poľnohospodárskej pôdy", answer:"pravda"},
+      {text:"Zákon o pozemkových úpravách upravuje komasácie pozemkov", answer:"pravda"},
+      {text:"Reštitúcie - vzťahuje sa na navrátenie živého inventára reštituentom", answer:"nepravda"},
+      {text:"Zákon č. 330/1991 upravuje komasácie pozemkov", answer:"pravda"},
+      {text:"Reštitúcie - vzťahuje sa na navrátenie mŕtveho inventára reštituento", answer:"nepravda"},
+      {text:"Register obnovenej evidencie pozemkov sa zapisuje poznámkou", answer:"nepravda"},
+      {text:"Znalecký posudok je potrebné vyhotoviť pri každom prevode nehnuteľnosti", answer:"nepravda"},
+      {text:"Orgánom štátnej správy na úseku katastra je Ministerstvo pôdohospodárstva SR", answer:"nepravda"},
+      {text:"Správny poriadok je subsidiárnym právnym predpisom v konaní o vklade", answer:"pravda"},
+      {text:"Platí pravidlo, že právne účinky vkladu vznikajú dňom osvedčenia podpisov zmluvných", answer:"nepravda"},
+      {text:"Záznamom sa zapisujú práva k nehnuteľnostiam na základe zmluvy o prevode nehnuteľnosti", answer:"nepravda"},
+      {text:"Správny poriadok je subsidiárnym právnym predpisom v konaní o zázname", answer:"nepravda"},
+      {text:"Katastrálny zákon vyžaduje na zmluve o prevode nehnuteľnosti osvedčenie podpisu nadobúdateľa", answer:"nepravda"},
+      {text:"Hranice pozemkov určuje okresný súd rozsudkom", answer:"pravda"}
+    ];
+
+    let questions = [];
+    let currentIndex = 0;
+    let correctAnswers = 0;
+    let incorrectQuestions = [];
+
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+    }
+
+    function startQuiz(selectedQuestions) {
+      questions = selectedQuestions.slice();
+      shuffle(questions);
+      currentIndex = 0;
+      correctAnswers = 0;
+      incorrectQuestions = [];
+      document.getElementById('result-container').classList.add('hidden');
+      document.getElementById('question-container').classList.remove('hidden');
+      showQuestion();
+    }
+
+    function showQuestion() {
+      document.getElementById('feedback').textContent = '';
+      if (currentIndex < questions.length) {
+        document.getElementById('question').textContent = questions[currentIndex].text;
+        document.getElementById('counter').textContent = `Otázka ${currentIndex + 1} z ${questions.length}`;
+      } else {
+        showResult();
+      }
+    }
+
+    function checkAnswer(answer) {
+      const question = questions[currentIndex];
+      if (answer === question.answer) {
+        document.getElementById('feedback').textContent = 'Správne!';
+        correctAnswers++;
+      } else {
+        document.getElementById('feedback').textContent = `Nesprávne! Správna odpoveď je "${question.answer}"`;
+        incorrectQuestions.push(question);
+      }
+      currentIndex++;
+      setTimeout(showQuestion, 800);
+    }
+
+    function showResult() {
+      document.getElementById('score').textContent = `Správne odpovede: ${correctAnswers} z ${questions.length}`;
+      document.getElementById('question-container').classList.add('hidden');
+      document.getElementById('result-container').classList.remove('hidden');
+    }
+
+    function retryIncorrect() {
+      if (incorrectQuestions.length > 0) {
+        startQuiz(incorrectQuestions);
+      } else {
+        alert("Všetky odpovede boli správne!");
+      }
+    }
+
+    function restartQuiz() {
+      startQuiz(allQuestions);
+    }
+
+    startQuiz(allQuestions);
+  </script>
+</body>
+</html>
